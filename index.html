@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Chatbot Tahfidz</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #ece5dd;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .header {
+      background: #075e54;
+      color: white;
+      padding: 15px;
+      font-size: 18px;
+    }
+
+    #chat {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #e5ddd5;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 10px;
+      margin: 5px;
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+
+    .user {
+      background: #dcf8c6;
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .bot {
+      background: #fff;
+      align-self: flex-start;
+    }
+
+    .footer {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #ccc;
+      background: #f0f0f0;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 20px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+
+    button {
+      margin-left: 10px;
+      padding: 10px 15px;
+      border: none;
+      background: #075e54;
+      color: white;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0b7d6c;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    📘 Chatbot Tahfidz
+  </div>
+
+  <div id="chat"></div>
+
+  <div class="footer">
+    <input id="msg" placeholder="Ketik pertanyaan..." />
+    <button onclick="kirim()">Kirim</button>
+  </div>
+
+</div>
+
+<script>
+async function kirim() {
+  const input = document.getElementById("msg");
+  const chat = document.getElementById("chat");
+  const message = input.value;
+
+  if (!message) return;
+
+  // tampilkan pesan user
+  const userMsg = document.createElement("div");
+  userMsg.className = "message user";
+  userMsg.innerText = message;
+  chat.appendChild(userMsg);
+
+  input.value = "";
+
+  // scroll ke bawah
+  chat.scrollTop = chat.scrollHeight;
+
+  // kirim ke backend
+  const res = await fetch("http://localhost:3000/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ message })
+  });
+
+  const data = await res.json();
+
+  // tampilkan balasan bot
+  const botMsg = document.createElement("div");
+  botMsg.className = "message bot";
+  botMsg.innerText = data.reply;
+  chat.appendChild(botMsg);
+
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>
